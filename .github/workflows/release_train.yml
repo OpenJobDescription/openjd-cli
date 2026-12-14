@@ -6,11 +6,13 @@
 # forwards the variables and secrets.
 #
 # Inert until an admin sets the variable RELEASE_TRAIN_ENABLED=true (the job is skipped otherwise).
-# RELEASE_TRAIN_MODE must be live (any other value runs nothing). Optional secrets: RELEASE_TRAIN_PR_TOKEN (a bot
-# user's token with Pull requests: read and write on this repository only; without it the bump PR is opened with
-# GITHUB_TOKEN and a maintainer starts its CI), SLACK_WEBHOOK_URL (the Slack Workflow webhook for the train's
-# notifications; without it nothing is posted), SLACK_WEBHOOK_URL_ACTION (optional, for the notifications someone
-# must act on), and the dispatch tokens below.
+# RELEASE_TRAIN_MODE must be live (any other value runs nothing). Optional secrets: RELEASE_TRAIN_TOKEN (a
+# fine-grained token for this organization with Pull requests and Actions: read and write on the train's
+# repositories; without it the bump PR is opened with GITHUB_TOKEN and a maintainer starts its CI, and the
+# OpenJobDescription repositories pick a release up on their weekly run), RELEASE_TRAIN_TOKEN_AWS_DEADLINE (the same
+# for aws-deadline, to start the worker agent), SLACK_WEBHOOK_URL (the Slack Workflow webhook for the train's
+# notifications; without it nothing is posted), and SLACK_WEBHOOK_URL_ACTION (optional, for the notifications
+# someone must act on).
 #
 # Review and squash-merge the bump PR as usual. Runs wait for each other (the concurrency group), and a second release
 # in the same week is skipped while the release PR is open or once its tag is merged.
@@ -70,12 +72,11 @@ jobs:
       release: ${{ inputs.release == true }}
       check: ${{ inputs.check == true }}
     secrets:
-      # A PR-only token (not a dispatch token), used only to open the bump PR so its CI starts on its own.
-      pr_token: ${{ secrets.RELEASE_TRAIN_PR_TOKEN }}
-      # Bot-owned, Actions-only dispatch tokens, one per organization, used only by the dispatch job to run
-      # release_train.yml in dispatch_repos. Optional: without an organization's token its repositories pick a
-      # release up on their weekly run.
-      dispatch_token_openjd: ${{ secrets.RELEASE_TRAIN_DISPATCH_TOKEN }}
-      dispatch_token_aws_deadline: ${{ secrets.RELEASE_TRAIN_DISPATCH_TOKEN_AWS_DEADLINE }}
+      # One token per organization. This organization's token opens the bump PR (so its CI starts on its own) and
+      # runs release_train.yml in its dispatch_repos; the reusable workflow gives each job only the input it uses.
+      # Without an organization's token its repositories pick a release up on their weekly run.
+      pr_token: ${{ secrets.RELEASE_TRAIN_TOKEN }}
+      dispatch_token_openjd: ${{ secrets.RELEASE_TRAIN_TOKEN }}
+      dispatch_token_aws_deadline: ${{ secrets.RELEASE_TRAIN_TOKEN_AWS_DEADLINE }}
       slack_webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
       slack_webhook_action: ${{ secrets.SLACK_WEBHOOK_URL_ACTION }}
