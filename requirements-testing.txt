@@ -3,7 +3,7 @@ pytest == 9.2.*; python_version >= "3.10"
 pytest == 8.4.*; python_version < "3.10"
 pytest-cov == 7.1.*
 pytest-timeout == 2.4.*
-pytest-xdist == 3.8.*
+pytest-xdist == 3.9.*
 types-PyYAML == 6.*
 black == 26.*; python_version >= "3.10"
 black == 25.*; python_version < "3.10"
